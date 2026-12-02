@@ -59,6 +59,20 @@ judge are example code inside the notebook.
 - **看板证据契约冻结** — `docs/architecture/AIQE_EVIDENCE_CONTRACT_FREEZE_20261108.md`：
   定义 E0–E3 证据等级、Runner provenance 最小字段与人工 Gold 最小要求（仅冻结契约，实现未开始）。
 
+- **设备侧稳定性：`AIQE.device`**（零依赖）
+  - `AIQE.device.devmon`：通过 `adb shell` 或本机 `/proc` 采样 Android / Linux 进程的 CPU、RSS、Swap、
+    线程数、FD 数（可选 `dumpsys meminfo` PSS）；按进程名监测时能跟踪重启；用预热剔除、首尾中位数对比
+    和线性回归判定 `SUSPECT_LEAK / WATCH / PROCESS_RESTARTED / PASS / INSUFFICIENT_DATA`；输出 CSV、
+    事件日志、Markdown、单文件 HTML 和 JSON；`--fail-on-suspect` 返回退出码 2，可直接作为 CI 门禁。
+  - `AIQE.device.to_result`：把 devmon 的 `analysis.json` 转成 `aiqe.result/0.1.0`，来源固定为
+    `local_test`、密级为 `internal`，不写入设备序列号。契约默认仍然只接受 `synthetic`，读取时需要
+    显式传入 `allowed_source_types={SourceType.LOCAL_TEST}`。
+  - 命令行入口：`aiqe-devmon`、`aiqe-devmon-to-result`。
+  - Linux 测试对实际运行的模拟泄漏进程和平稳进程执行端到端采样。
+- **Device-side stability: `AIQE.device`** (zero dependencies): `devmon` samples Android/Linux process
+  resources over adb or local `/proc` and flags suspected leaks; `to_result` converts its verdicts into
+  `aiqe.result/0.1.0` documents (`source_type=local_test`, `data_classification=internal`).
+
 ### Changed
 
 - `RegressionAnalyzer` 的退化阈值提取为模块级 `DEGRADATION_THRESHOLD` 与

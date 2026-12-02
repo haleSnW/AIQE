@@ -189,6 +189,7 @@ for any AI product; the difference is only **what your cases encode**:
 | Model (large / on-device) | Scoring and swap regression: full case set against baseline; the five-step flow (see §8) decides keep vs. swap |
 | Algorithm (RAG/routing/ranking/post-processing) | Deterministic-output regression: same input must produce same-quality output; score change is an alert |
 | APK/Web product | Product-function cases (incl. UI output assertions): encode acceptance criteria as cases, pass the exam before release |
+| Device-side stability (Android / Linux service processes) | `AIQE.device.devmon` samples CPU, memory, FDs and threads during stress or soak runs, flags suspected leaks, and converts the verdicts into AIQE result documents for regression comparison. See [docs/device/DEVMON.md](docs/device/DEVMON.md) |
 | Generic (any AI feature) | CI gate alongside your dev harness: auto-run relevant cases on every build/change; scores and regression results are quality signals |
 
 The relative value of the 12 test layers differs by product shape — see the
