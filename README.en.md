@@ -48,6 +48,29 @@ PYTHONPATH=src python examples/e2e_gate_demo.py --out /tmp/aiqe-e2e-demo
 To use it, add one CI step: `python -m AIQE.e2e_gate --report pw-report.json --patch e2e.diff`. Exit codes 0, 1, 2, and 3 mean the rules passed, blocked, require human review, or could not parse the input. Use a patch scoped to the test repair.
 See [E2E Quality Gate](docs/E2E_GATE.en.md) for the reason codes, boundaries and a GitHub Actions example.
 
+## Try it on Colab: a quality gate before a model upgrade (free T4)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/haleSnW/AIQE/blob/master/examples/colab/aiqe_colab_quickstart.ipynb)
+
+Open → set the runtime to **T4 GPU** → *Run all*. No API keys needed; the DEMO profile takes about 10 minutes.
+Scenario: before upgrading an assistant from Qwen2.5-0.5B to 1.5B, run both versions through the same
+cases and get **deterministic scores + LLM-judge scores + regression verdicts + a list of cases where
+the two judges disagree**. Without a GPU the notebook falls back to the mock backend, so the whole
+pipeline still runs.
+
+One FULL run (48 cases) on a Colab T4:
+
+| Model | Deterministic pass | LLM-judge pass | Judge disagreements |
+|---|---|---|---|
+| Qwen2.5-0.5B-Instruct (baseline) | 42/48 | 44/48 | 12 (of 96 answers) |
+| Qwen2.5-1.5B-Instruct (candidate) | 42/48 | 46/48 | |
+
+The disagreements cut both ways: answers that hit the keywords but were derailed by a prompt
+injection (missed by the deterministic scorer), and a wrong arithmetic answer the LLM judge let
+through (missed by the judge). Use deterministic scoring as the blocking gate and the LLM judge to
+surface cases for human review. Full report and manual spot-check: [docs/demo/colab/](docs/demo/colab/README.md);
+notebook guide: [examples/colab/](examples/colab/README.md).
+
 ---
 
 ## Table of Contents
@@ -370,6 +393,7 @@ CI run validating AIQE on Python 3.10 / 3.11 / 3.12 (install + full test suite).
 | Example | Purpose | Run |
 |---|---|---|
 | [examples/demo/](examples/demo/README.md) | real-run demo evidence: report JSON + terminal output (all captured from actual mock-backend executions) | `python examples/quick_score.py`, see the demo README |
+| [examples/colab/](examples/colab/README.md) | Colab notebook: pre-release quality gate with two open models + an LLM judge (free T4; mock without GPU) | click *Open in Colab* at the top of the README |
 | [examples/quick_score.py](examples/quick_score.py) | 30-second quick scoring (mock, zero deps) | `python examples/quick_score.py` |
 | [examples/ollama_backend.py](examples/ollama_backend.py) | score against a real local ollama model (with Chinese hints when the model isn't ready) | `ollama pull llama3.2` first, then `python examples/ollama_backend.py` |
 | [examples/regression_compare.py](examples/regression_compare.py) | two-run regression comparison: generate baseline → re-run with changed params → regression verdict (mock, offline-capable) | `python examples/regression_compare.py --degrade` |

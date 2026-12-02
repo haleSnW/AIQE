@@ -11,6 +11,22 @@ All notable changes to this repository. Format based on
 
 ### Added
 
+- `examples/colab/`：Colab 演示 notebook「模型升级前的质量门禁」——免费 T4 上把
+  baseline / candidate 两个开源模型跑过同一套用例，给出确定性评分、LLM 裁判评分、
+  回归判定和两种裁判的分歧清单；无 GPU 时自动退回 mock 后端。只使用 AIQE 公开 API，
+  HF transformers 后端与 LLM 裁判作为 notebook 内示例代码，不进入 `AIQE` 包。
+- `examples/colab/cases_synthetic.json`：30 个手写合成用例（JSON 抽取、编程、翻译、
+  指令遵循、摘要、提示注入等），附 LLM 裁判评审要点。
+- `examples/colab/build_notebook.py`：notebook 生成器与 `--check` 一致性检查。
+- `docs/demo/colab/`：FULL 规模在 Colab T4 上的一次实跑报告（含 SHA256SUMS）。
+- CI：notebook 一致性检查 + CPU 上 mock 模式完整执行一遍 notebook。
+
+Colab demo notebook ("quality gate before a model upgrade"): runs baseline and
+candidate open models through the same cases on a free T4, producing
+deterministic scores, LLM-judge scores, regression verdicts and a list of
+judge disagreements. Uses only public AIQE APIs; the HF backend and the LLM
+judge are example code inside the notebook.
+
 - **E2E 质量门禁 `aiqe.e2e-gate/0.1.0`** — `AIQE.e2e_gate`：读取 Playwright JSON 报告、可选基线
   报告和测试 diff，输出 PASS / ESCALATE / BLOCK 和稳定原因码（新增失败、flaky、跳过或删除用例、
   缺 trace，以及 healer 守卫：删断言、宽松匹配器、吞异常、新增 skip/only、超出测试范围的改动）。

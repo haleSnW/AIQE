@@ -62,6 +62,25 @@ jobs:
       - name: E2E quality gate demo (six scenarios, offline)
         run: python examples/e2e_gate_demo.py --out "$RUNNER_TEMP/aiqe-e2e-demo"
 
+      - name: Colab notebook is in sync with its generator
+        run: |
+          pip install nbformat nbclient ipykernel
+          python examples/colab/build_notebook.py --check
+
+      - name: Colab notebook smoke (mock backend + mock judge, CPU, FULL case set)
+        env:
+          AIQE_SKIP_INSTALL: "1"
+          AIQE_NB_BACKEND_MODE: mock
+          AIQE_NB_PROFILE: FULL
+        run: |
+          python - <<'PY'
+          import nbformat
+          from nbclient import NotebookClient
+          nb = nbformat.read("examples/colab/aiqe_colab_quickstart.ipynb", as_version=4)
+          NotebookClient(nb, timeout=600, kernel_name="python3").execute()
+          print("notebook executed:", sum(c.cell_type == "code" for c in nb.cells), "code cells")
+          PY
+
       - name: Archive evaluation reports
         uses: actions/upload-artifact@v4
         with:
