@@ -239,15 +239,20 @@ def parse_playwright_report(document: Any) -> tuple[list[E2ECase], dict[str, Any
                     raise GateInputError("用例或执行状态不符合 Playwright JSON 报告结构")
                 if outcome in ("expected", "flaky") and status != expected:
                     raise GateInputError("用例结果与最后一次执行状态不一致")
-                errors = final.get("errors") or ([final["error"]] if final.get("error") else [])
+                errors = _object_list(final, "errors")
+                legacy_error = final.get("error")
+                if legacy_error is not None and not isinstance(legacy_error, dict):
+                    raise GateInputError("error 必须是对象")
+                if not errors and legacy_error:
+                    errors = [legacy_error]
                 durations = [r.get("duration") for r in results if isinstance(r.get("duration"), int)]
-                attachments = [a for r in results for a in (r.get("attachments") or []) if isinstance(a, dict)]
+                attachments = [a for r in results for a in _object_list(r, "attachments")]
                 has_trace = any(
                     a.get("name") == "trace" or str(a.get("contentType", "")).endswith("zip")
                     for a in attachments
                 )
                 annotations = tuple(
-                    sorted({str(a.get("type")) for a in (test.get("annotations") or []) if isinstance(a, dict)})
+                    sorted({str(a.get("type")) for a in _object_list(test, "annotations")})
                 )
                 cases.append(E2ECase(
                     case_id=case_id,

@@ -117,6 +117,27 @@ def test_unreadable_report_fails_closed(tmp_path):
         g.load_playwright_report(bad)
 
 
+@pytest.mark.parametrize(("field", "value"), [
+    ("attachments", 1),
+    ("annotations", "skip"),
+    ("errors", ["failed"]),
+    ("error", "failed"),
+])
+def test_malformed_evidence_uses_cli_input_error(tmp_path, field, value):
+    attempt = _result("failed", message="expect(")
+    test = _test("unexpected", [attempt])
+    if field == "error":
+        attempt.pop("errors")
+    target = test if field == "annotations" else attempt
+    target[field] = value
+    report = tmp_path / "report.json"
+    report.write_text(json.dumps(_report({"test": test})), encoding="utf-8")
+    output = tmp_path / "gate.json"
+
+    assert g.main(["--report", str(report), "--out", str(output)]) == 3
+    assert not output.exists()
+
+
 # ════════════════════════════════════════════════════════════════
 #  2. 报告与基线规则
 # ════════════════════════════════════════════════════════════════
