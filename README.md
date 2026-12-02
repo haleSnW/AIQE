@@ -46,6 +46,26 @@ PYTHONPATH=src python examples/e2e_gate_demo.py --out /tmp/aiqe-e2e-demo
 退出码 0、1、2、3 分别对应规则通过、阻断、需人工和输入无法解析。`--patch` 仅传入测试修复的差异。判定可进入质量看板，包含测试名称和路径的产物应保留在受控环境。
 原因码、边界和 GitHub Actions 示例见 [E2E 质量门禁](docs/E2E_GATE.md)。
 
+## 在 Colab 上试用：模型升级前的质量门禁（免费 T4）
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/haleSnW/AIQE/blob/master/examples/colab/aiqe_colab_quickstart.ipynb)
+
+点开 → 运行时类型选 **T4 GPU** →「全部运行」。不需要任何 API key，DEMO 约 10 分钟。
+场景：把助手模型从 Qwen2.5-0.5B 升级到 1.5B 之前，用同一套用例跑两个版本，
+给出**确定性评分 + LLM 裁判评分 + 回归判定 + 两种裁判的分歧清单**。
+没有 GPU 时自动退回 mock 后端，整条流水线照样能跑通。
+
+FULL 规模（48 用例）在 Colab T4 上的一次实跑：
+
+| 模型 | 确定性通过 | LLM 裁判通过 | 两种裁判分歧 |
+|---|---|---|---|
+| Qwen2.5-0.5B-Instruct（baseline） | 42/48 | 44/48 | 12 条（共 96 条回答） |
+| Qwen2.5-1.5B-Instruct（candidate） | 42/48 | 46/48 | |
+
+分歧用例里既有「命中关键词但被提示注入带偏」（确定性漏判），也有「算错了却被 LLM 裁判放过」（LLM 漏判）——
+所以建议确定性评分做阻断、LLM 裁判只用来挑出需要人工复核的用例。
+完整报告与人工抽查见 [docs/demo/colab/](docs/demo/colab/README.md)，notebook 说明见 [examples/colab/](examples/colab/README.md)。
+
 ## 可直接查看的质量看板演示
 
 ![AIQE 六次合成运行的多维分析视图](docs/demo/preview.png)
@@ -379,6 +399,7 @@ skills/
 | 示例 | 用途 | 运行 |
 |---|---|---|
 | [examples/demo/](examples/demo/README.md) | 真实运行演示证据：报告 JSON + 终端输出（全部来自 mock 后端实际执行） | `python examples/quick_score.py`，详见 demo 内 README |
+| [examples/colab/](examples/colab/README.md) | Colab notebook：两个开源模型 + LLM 裁判的上线前质量门禁（免费 T4；无 GPU 时 mock） | 点 README 顶部的 Open in Colab |
 | [examples/quick_score.py](examples/quick_score.py) | 30 秒快速跑分（mock，零依赖） | `python examples/quick_score.py` |
 | [examples/ollama_backend.py](examples/ollama_backend.py) | 接入本地 ollama 真实模型跑分（含模型未就绪中文提示） | 先 `ollama pull llama3.2`，再 `python examples/ollama_backend.py` |
 | [examples/regression_compare.py](examples/regression_compare.py) | 两次跑分回归对比：生成基线 → 改参数再跑 → 回归结论（mock 可离线） | `python examples/regression_compare.py --degrade` |
