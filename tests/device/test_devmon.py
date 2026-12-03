@@ -146,13 +146,11 @@ class EndToEndLocal(unittest.TestCase):
             leak.kill(); flat.kill()
 
     def test_name_target_and_restart(self):
-        import shutil
-
         with tempfile.TemporaryDirectory(prefix="dv-") as out:
             name = os.path.basename(out)
-            executable = os.path.join(out, name)
-            shutil.copy(shutil.which("sleep"), executable)
-            processes = [subprocess.Popen([executable, "300"])]
+            # Set argv[0] without renaming a multicall coreutils binary.
+            command = [os.path.join(out, name), "-c", "import time; time.sleep(300)"]
+            processes = [subprocess.Popen(command, executable=sys.executable)]
 
             class RestartAfterFirstSample(D.LocalRunner):
                 def run(self, script, timeout=30):
@@ -160,7 +158,7 @@ class EndToEndLocal(unittest.TestCase):
                     if len(processes) == 1 and script == D.SAMPLE_SCRIPT.format(pids=str(processes[0].pid)):
                         processes[0].terminate()
                         processes[0].wait()
-                        processes.append(subprocess.Popen([executable, "300"]))
+                        processes.append(subprocess.Popen(command, executable=sys.executable))
                     return output
 
             try:
