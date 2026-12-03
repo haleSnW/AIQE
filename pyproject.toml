@@ -49,6 +49,10 @@ Source = "https://github.com/haleSnW/AIQE"
 [project.optional-dependencies]
 dev = ["pytest>=7"]
 
+[project.scripts]
+aiqe-devmon = "AIQE.device.devmon:main"
+aiqe-devmon-to-result = "AIQE.device.to_result:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
