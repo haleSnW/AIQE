@@ -148,10 +148,10 @@ class EndToEndLocal(unittest.TestCase):
     def test_name_target_and_restart(self):
         import shutil
 
-        with tempfile.TemporaryDirectory(prefix="devmon-restart-") as out:
+        with tempfile.TemporaryDirectory(prefix="dv-") as out:
             name = os.path.basename(out)
             executable = os.path.join(out, name)
-            os.symlink(shutil.which("sleep"), executable)
+            shutil.copy(shutil.which("sleep"), executable)
             processes = [subprocess.Popen([executable, "300"])]
 
             class RestartAfterFirstSample(D.LocalRunner):
@@ -164,6 +164,7 @@ class EndToEndLocal(unittest.TestCase):
                     return output
 
             try:
+                self.assertEqual(D.resolve_names(D.LocalRunner(), [name]), {name: [processes[0].pid]})
                 D.sample_loop(RestartAfterFirstSample(), [], [name], 0.01, 10, out, quiet=True, max_samples=3)
                 with open(os.path.join(out, "events.jsonl"), encoding="utf-8") as log:
                     events = [json.loads(line) for line in log]
